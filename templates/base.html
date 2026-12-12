@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulek %}Hypoteční kalkulačka{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="hero"><div>
+  <h1>🏠 Hypoteční kalkulačka</h1>
+  <p>Orientační výpočet hypotečního potenciálu. Nejde o oficiální rozhodnutí banky.</p>
+  <nav><a href="{{ url_for('index') }}">Kalkulačka</a><a href="{{ url_for('historie') }}">Historie výpočtů</a></nav>
+</div></header>
+<main>
+{% block obsah %}{% endblock %}
+</main>
+{% block skripty %}{% endblock %}
+</body>
+</html>

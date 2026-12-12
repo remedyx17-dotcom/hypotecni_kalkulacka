@@ -1,24 +1,14 @@
-<!DOCTYPE html>
-<html lang="cs">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hypoteční kalkulačka</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-<header class="hero"><div>
-  <h1>🏠 Hypoteční kalkulačka</h1>
-  <p>Orientační výpočet hypotečního potenciálu. Nejde o oficiální rozhodnutí banky.</p>
-</div></header>
-<main>
+{% extends "base.html" %}
+{% block obsah %}
   <div class="grid">
     <form method="post" class="card">
       <h2>Vaše údaje</h2>
       {% for klic, popisek in [
         ("prijem", "Čistý měsíční příjem (Kč)"),
         ("vydaje", "Měsíční výdaje na živobytí (Kč)"),
+        ("osoby", "Počet osob v domácnosti"),
         ("splatky", "Splátky stávajících úvěrů (Kč/měs.)"),
+        ("dluh", "Zbývající dluh ze stávajících úvěrů (Kč)"),
         ("cena", "Cena nemovitosti (Kč)"),
         ("vlastni", "Vlastní zdroje (Kč)"),
         ("urok", "Úroková sazba (% p. a.)"),
@@ -26,6 +16,13 @@
         <label for="{{ klic }}">{{ popisek }}</label>
         <input id="{{ klic }}" name="{{ klic }}" value="{{ h[klic] }}" inputmode="decimal" required>
       {% endfor %}
+      <label for="ucel">Účel úvěru</label>
+      <select id="ucel" name="ucel">
+        <option value="bydleni" {{ 'selected' if h.get('ucel') != 'investicni' }}>Vlastní bydlení</option>
+        <option value="investicni" {{ 'selected' if h.get('ucel') == 'investicni' }}>Investiční nemovitost</option>
+      </select>
+      <label class="check"><input type="checkbox" name="do36" {{ 'checked' if h.get('do36') }}> Je mi méně než 36 let (platí jen pro vlastní bydlení)</label>
+      <label class="check"><input type="checkbox" name="ulozit" {{ 'checked' if h.get('ulozit') }}> Uložit výpočet do historie</label>
       <button type="submit">Spočítat</button>
       {% for chyba in chyby %}<p class="err">{{ chyba }}</p>{% endfor %}
     </form>
@@ -35,18 +32,20 @@
       {% if v %}
         <span class="badge {{ v.verdikt[0] }}">{{ v.verdikt[1] }}</span>
         <div class="big">{{ v.splatka|kc }} <small>měsíčně</small></div>
-        {% for nazev, hodnota, limit, fmt in [
-          ("LTV (výše úvěru / hodnota nemovitosti)", v.ltv, v.limity.ltv, "%.1f %%"),
-          ("DSTI (podíl splátek na příjmu)", v.dsti, v.limity.dsti, "%.1f %%"),
-          ("DTI (zadlužení / roční příjem)", v.dti, v.limity.dti, "%.2f×")] %}
+        {% for nazev, hodnota, limit, fmt, stitek in [
+          ("LTV (úvěr / hodnota nemovitosti)", v.ltv, v.limity.ltv, "%.1f %%", ("limit ČNB" if v.limity.ltv_zavazny else "doporučení ČNB")),
+          ("DSTI (splátky / měsíční příjem)", v.dsti, v.limity.dsti, "%.1f %%", "doporučená hranice"),
+          ("DTI (celkový dluh / roční příjem)", v.dti, v.limity.dti, "%.2f×", "doporučená hranice")] %}
         <div class="metric">
-          <div class="row"><span>{{ nazev }}</span><span>{{ fmt|format(hodnota) }} <small>limit {{ "%g"|format(limit) }}</small></span></div>
+          <div class="row"><span>{{ nazev }}</span><span>{{ fmt|format(hodnota) }} <small>{{ stitek }} {{ "%g"|format(limit) }}</small></span></div>
           <div class="bar {{ '' if hodnota <= limit else 'over' }}"><i style="width: {{ [hodnota / limit * 100, 100]|min }}%"></i></div>
         </div>
         {% endfor %}
         <div class="row"><span>Výše úvěru</span><span>{{ v.uver|kc }}</span></div>
+        <div class="row"><span>Po splátce zbývá na osobu</span><span>{{ v.zbytek_osoba|kc }}</span></div>
         <div class="row"><span>Maximální měsíční splátka</span><span>{{ v.max_splatka|kc }}</span></div>
         <div class="row"><span>Odhad maximálního úvěru</span><span>{{ v.max_uver|kc }}</span></div>
+        <p class="muted small">Nejpřísnější omezení: podle splátky {{ v.max_podle_splatky|kc }}, podle DTI {{ v.max_podle_dti|kc }}, podle LTV {{ v.max_podle_ltv|kc }}.</p>
         <ul class="checks">
           {% for text, ok in v.podminky.items() %}
             <li><span class="badge {{ 'ok' if ok else 'bad' }}">{{ "OK" if ok else "Nesplněno" }}</span> {{ text }}</li>
@@ -98,12 +97,10 @@
   </section>
   {% endif %}
 
-  <section class="card todo">
-    <h2>Připravujeme</h2>
-    <p style="margin:0">Uložení výpočtů do databáze a export do PDF.</p>
-  </section>
-</main>
+  <p class="muted small">Limity vycházejí z ČNB (stav k 25. 11. 2026, <a href="https://www.cnb.cz">cnb.cz</a>): LTV 80 % (90 % do 36 let) je závazný limit pro vlastní bydlení, pro investiční nemovitosti ČNB doporučuje LTV 70 % a DTI 7. Hranice DSTI 40 % a DTI 8 jsou jen doporučení obezřetnosti, závazné limity DTI a DSTI jsou deaktivované. Hranice zbytku peněz na osobu po splátce je vlastní modelová hodnota kalkulačky, ne hranice ČNB.</p>
+{% endblock %}
 
+{% block skripty %}
 {% if v %}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
@@ -129,5 +126,4 @@ new Chart(document.getElementById("line"), {
 });
 </script>
 {% endif %}
-</body>
-</html>
+{% endblock %}

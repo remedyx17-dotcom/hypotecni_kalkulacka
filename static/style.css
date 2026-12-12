@@ -2,20 +2,27 @@
 @media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#19212b;--text:#e6ebf1;--muted:#93a1b3;--line:#2b3644;--accent:#5b9bff;--ok:#4cc27f;--bad:#ff6b6b;--warn:#f0a63a}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
-.hero{background:linear-gradient(135deg,#1e3a8a,#2563eb 60%,#7c3aed);color:#fff;padding:28px 16px}
+.hero{background:linear-gradient(135deg,#1e3a8a,#2563eb 60%,#7c3aed);color:#fff;padding:28px 16px 16px}
 .hero div,main{max-width:960px;margin:0 auto}
 .hero h1{margin:0;font-size:1.8rem}
-.hero p{margin:4px 0 0;opacity:.9}
+.hero p{margin:4px 0 12px;opacity:.9}
+nav a{color:#fff;margin-right:18px;text-decoration:none;font-weight:600;border-bottom:2px solid rgba(255,255,255,.4)}
+nav a:hover{border-bottom-color:#fff}
 main{padding:20px 16px 40px}
+a{color:var(--accent)}
 .muted{color:var(--muted)}
+.small{font-size:.85rem}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
 @media(max-width:720px){.grid{grid-template-columns:1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
 .card h2{font-size:1.05rem;margin:0 0 12px}
 label{display:block;font-size:.9rem;color:var(--muted);margin:10px 0 4px}
-input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:1rem;background:var(--bg);color:var(--text)}
+label.check{display:flex;gap:8px;align-items:flex-start;color:var(--text)}
+label.check input{width:auto;margin-top:5px}
+input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:1rem;background:var(--bg);color:var(--text)}
 button{margin-top:16px;width:100%;padding:12px;border:0;border-radius:8px;background:var(--accent);color:#fff;font-size:1rem;font-weight:600;cursor:pointer}
 button:hover{filter:brightness(1.1)}
+button.mala{margin:0;width:auto;padding:4px 10px;font-size:.85rem;background:var(--bad)}
 .err{color:var(--bad);font-size:.9rem;margin:8px 0 0}
 .row{display:flex;justify-content:space-between;gap:12px;padding:6px 0}
 .row span:first-child{color:var(--muted)}
@@ -35,9 +42,8 @@ ul.checks li{padding:4px 0}
 .chartbox{position:relative;height:280px}
 .tablewrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.9rem}
-th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 th{color:var(--muted);font-weight:600}
 tr.cur td{font-weight:700;background:color-mix(in srgb,var(--accent) 12%,transparent)}
 details summary{cursor:pointer;font-weight:600;margin-bottom:10px}
-.todo{border-style:dashed;color:var(--muted)}

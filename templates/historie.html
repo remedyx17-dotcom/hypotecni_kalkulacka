@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulek %}Historie výpočtů{% endblock %}
+{% block obsah %}
+  <section class="card">
+    <h2>Uložené výpočty</h2>
+    {% if zaznamy %}
+    <div class="tablewrap"><table>
+      <tr><th>Datum</th><th>Příjem</th><th>Cena</th><th>Úvěr</th><th>Splátka</th><th>LTV</th><th>DSTI</th><th>DTI</th><th>Výsledek</th><th></th></tr>
+      {% for z in zaznamy %}
+      <tr>
+        <td>{{ z.vytvoreno }}</td><td>{{ z.prijem|kc }}</td><td>{{ z.cena|kc }}</td>
+        <td>{{ z.uver|kc }}</td><td>{{ z.splatka|kc }}</td>
+        <td>{{ "%.1f"|format(z.ltv) }} %</td><td>{{ "%.1f"|format(z.dsti) }} %</td><td>{{ "%.2f"|format(z.dti) }}×</td>
+        <td>{{ z.verdikt }}</td>
+        <td><form method="post" action="{{ url_for('smazat', id_zaznamu=z.id) }}"><button class="mala" type="submit">Smazat</button></form></td>
+      </tr>
+      {% endfor %}
+    </table></div>
+    {% else %}
+      <p class="muted">Zatím nemáte žádný uložený výpočet. Spočítejte hypotéku na stránce kalkulačky se zaškrtnutým „Uložit výpočet do historie“.</p>
+    {% endif %}
+  </section>
+{% endblock %}

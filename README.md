@@ -7,8 +7,8 @@ Spuštění:
     pip install -r requirements.txt
     python app.py
 
-Aplikace poběží na http://127.0.0.1:5000
+Aplikace poběží na http://127.0.0.1:5000 (historie výpočtů na /historie).
 
-Testy výpočtů:  python -m unittest discover tests
+Testy:  python -m unittest discover tests
 
-Struktura: calculator.py (logika), app.py (Flask), templates/, static/, tests/
+Struktura: calculator.py (výpočty), db.py (SQLite), app.py (Flask), templates/, static/, tests/
